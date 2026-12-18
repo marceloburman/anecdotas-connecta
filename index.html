@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anécdotas del año ConnectaB2B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--card:#15214f;--line:#2a3a78;--ink:#f3f5ff;--mut:#a9b3db;--blue:#3b4fd8;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:10px;padding:0 18px;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(180deg,#121e52,var(--bg));padding:28px 0 18px;border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:800}
+header h1 span{color:var(--yel)}
+header p{margin:6px 0 0;color:var(--mut)}
+#clock{font:800 clamp(36px,8vw,64px)/1 "Red Hat Display",sans-serif;color:var(--teal);font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red)}
+.steps{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.steps div{flex:1 1 120px;padding:10px 12px;border-radius:10px;background:var(--card);color:var(--mut);font-weight:700;font-size:14px}
+.steps div b{display:block;font:800 22px/1 "Red Hat Display",sans-serif;margin-bottom:4px}
+.steps div.on{background:var(--yel);color:#0b1433}
+.steps div.done{color:var(--teal)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Las mejores <span>anécdotas</span> del año</h1><p>ConnectaB2B · cuéntala, escucha y vota tus 3 favoritas</p></div>
+   <div id="clock" aria-live="polite"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+ </div>
+</header>
+
+<style>
+#admin{background:#101a44;border-bottom:1px solid var(--line);padding:16px 0}
+#admin .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+#admin h2{font-size:18px;margin-bottom:10px;color:var(--yel)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.pbtn.on{background:var(--yel);color:#0b1433}
+#mins{width:76px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:14px}
+.stats b{color:var(--ink);font:800 24px/1 "Red Hat Display",sans-serif;display:block}
+#qrbox{background:#fff;padding:10px;border-radius:12px;text-align:center;color:#0b1433;font-size:13px;font-weight:700;width:170px}
+#qr img,#qr canvas{display:block;margin:0 auto 6px;width:150px;height:150px}
+#reset{background:transparent;border:1.5px solid var(--red);color:#ff9d8c}
+@media(max-width:640px){#admin .wrap{grid-template-columns:minmax(0,1fr)}#qrbox{width:100%}}
+</style>
+<section id="admin" hidden>
+ <div class="wrap">
+  <div>
+   <h2>Panel del organizador</h2>
+   <div class="row" id="pbtns"></div>
+   <div class="row">
+    <label for="mins">Temporizador</label><input id="mins" type="number" min="1" max="60" value="5"><span>min</span>
+    <button id="tstart" class="ghost">Iniciar</button><button id="tstop" class="ghost">Detener</button>
+    <button id="live" class="ghost" hidden>Ver conteo en vivo</button>
+    <button id="reset">Nueva ronda</button>
+   </div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div id="qrbox" hidden><div id="qr"></div>Escanea para unirte</div>
+ </div>
+</section>
+
+<style>
+main{padding:26px 0}
+.msg{background:var(--card);border-left:4px solid var(--teal);padding:16px 18px;border-radius:10px;margin-bottom:20px}
+.msg.warn{border-color:var(--red)}
+.lead{font:800 clamp(24px,4vw,34px)/1.1 "Red Hat Display",sans-serif;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);padding:20px;border-radius:16px;display:grid;gap:12px}
+label{font-weight:700;font-size:14px}
+form input,form textarea{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+form textarea{min-height:150px;resize:vertical}
+.hint{color:var(--mut);font-size:13px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:2px solid transparent;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink);font-weight:400;min-height:0;cursor:default}
+.card h3{font-size:19px}
+.card p{margin:0;white-space:pre-wrap;color:#dfe4ff}
+.card .who{color:var(--mut);font-size:13px;margin-top:auto}
+.card .x{align-self:flex-start;min-height:36px;padding:0 12px;font-size:13px}
+button.card{cursor:pointer}
+button.card.sel{border-color:var(--yel);background:#232f5e}
+.card .tag{align-self:flex-start;background:var(--bg);color:var(--teal);font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+button.card.sel .tag{background:var(--yel);color:#0b1433}
+.mine h2{font-size:20px;margin-bottom:12px}
+.mine .card{margin-bottom:10px}
+.counter{font:800 56px/1 "Red Hat Display",sans-serif;color:var(--yel)}
+#votebar{position:fixed;left:0;right:0;bottom:0;background:#0e1840;border-top:1px solid var(--line);padding:12px 0}
+#votebar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#votebar b{font:800 22px "Red Hat Display",sans-serif}
+.rank{display:grid;gap:10px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) 56px;gap:12px;align-items:center}
+.rk .n{font:800 22px "Red Hat Display",sans-serif;color:var(--mut);text-align:center}
+.rk .bar{background:var(--card);border-radius:10px;overflow:hidden;position:relative;min-height:44px}
+.rk .bar i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.rk .bar span{position:relative;display:block;padding:10px 14px;font-weight:700}
+.rk .v{font:800 24px "Red Hat Display",sans-serif;text-align:right}
+.rk.top .bar i{background:var(--yel)}.rk.top .bar span{color:#0b1433}.rk.top .n{color:var(--yel)}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:8px 0 30px}
+.podium .card{border-color:var(--yel)}
+.podium .medal{font:800 40px/1 "Red Hat Display",sans-serif;color:var(--yel)}
+</style>
+<main class="wrap">
+ <div id="msg" class="msg" hidden></div>
+
+ <section id="s-envio" hidden>
+  <div class="cols">
+   <div>
+    <div class="lead">Comparte tu anécdota del año</div>
+    <p class="sub">Esa historia de un evento, un cliente, un viaje o la oficina que todos deberían escuchar. Puedes enviar hasta 3.</p>
+    <form id="f">
+     <div><label for="f-t">Título corto</label><input id="f-t" maxlength="70" required placeholder="El día que se fue la luz en pleno panel"></div>
+     <div><label for="f-s">Cuéntala en pocas líneas</label><textarea id="f-s" maxlength="600" required placeholder="Qué pasó, dónde y por qué fue memorable"></textarea><span class="hint" id="f-c">0 / 600</span></div>
+     <div><label for="f-n">Tu nombre <span class="hint">(opcional, se muestra con la anécdota)</span></label><input id="f-n" maxlength="40"></div>
+     <div class="row"><button id="f-b" type="submit">Enviar anécdota</button><button id="f-x" type="button" class="ghost" hidden>Cancelar edición</button></div>
+    </form>
+   </div>
+   <div class="mine">
+    <div class="counter" id="tot">0</div><p class="sub">anécdotas recibidas hasta ahora</p>
+    <h2>Tus anécdotas</h2>
+    <div id="mine"></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="s-pausa" hidden>
+  <div class="lead">Envíos cerrados</div>
+  <p class="sub">Escucha al organizador. Mientras tanto, lee todas las anécdotas: en un momento abre la votación.</p>
+  <div class="grid" id="all-p"></div>
+ </section>
+
+ <section id="s-votacion" hidden>
+  <div class="lead">Vota tus 3 favoritas</div>
+  <p class="sub">Toca una tarjeta para elegirla. No puedes votar por las tuyas. Puedes cambiar tus votos hasta que cierre la votación.</p>
+  <div class="grid" id="all-v"></div>
+ </section>
+
+ <section id="s-resultados" hidden>
+  <div class="lead">Las más votadas</div>
+  <p class="sub">Estas son las que contamos en profundidad.</p>
+  <div class="podium" id="podium"></div>
+  <div class="rank" id="rank"></div>
+ </section>
+</main>
+
+<div id="votebar" hidden><div class="wrap"><div><b id="vb-n">0 de 3</b> <span id="vb-s" class="hint"></span></div><button id="vb-b">Guardar mis votos</button></div></div>
+
+<style>
+footer{padding:30px 0 10px;color:var(--mut);font-size:14px}
+footer button{min-height:36px;font-size:14px}
+#pinbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#pin{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:160px;text-transform:uppercase}
+</style>
+<footer class="wrap">
+ <button id="org" class="ghost">Soy el organizador</button>
+ <form id="pinbox" hidden><input id="pin" autocomplete="off" placeholder="PIN" aria-label="PIN del organizador"><button type="submit">Entrar</button></form>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SB='https://rbtpwljelhrkowtqjovx.supabase.co',KEY='sb_publishable_RSBvznxukyXZobKuqovpsw_XALELObz';
+const MAXV=3,MAXI=3,POLL=3000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PH=[['envio','Envío de anécdotas'],['pausa','Presentación'],['votacion','Votación'],['resultados','Resultados']];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let secret=store.get('anec_secret');
+if(!secret||secret.length<16){secret=Array.from(crypto.getRandomValues(new Uint8Array(18)),b=>b.toString(16).padStart(2,'0')).join('');store.set('anec_secret',secret)}
+let pin=store.get('anec_pin'),admin=null; // admin = last admin payload
+let S={phase:'envio',ends_at:null,ideas:[],total:0,voters:0,my_picks:[],tally:null},skew=0,ready=false,busy=false;
+let myPicks=[],dirty=false,editing=null,live=false,armed=0,fails=0;
+
+async function rpc(fn,args){
+ const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error(j?.message||('Error '+r.status));
+ return j;
+}
+const setMsg=(t,warn)=>{const m=$('#msg');m.hidden=!t;m.textContent=t||'';m.classList.toggle('warn',!!warn)};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+
+async function refresh(){
+ try{
+  const d=await rpc('anec_get',{p_secret:secret});
+  S=d;skew=new Date(d.now).getTime()-Date.now();ready=true;fails=0;
+  if(!dirty)myPicks=[...(d.my_picks||[])];
+  if(pin){try{admin=await rpc('anec_admin',{p_pin:pin,p_action:'peek'})}catch(e){if(/PIN/.test(e.message)){pin=null;admin=null;store.set('anec_pin',null)}}}
+  if($('#msg').dataset.net){$('#msg').dataset.net='';setMsg('')}
+ }catch(e){fails++;if(fails>=3||!ready){$('#msg').dataset.net='1';setMsg('Sin conexión con el servidor. Reintentando…',true)}}
+ render();
+}
+
+function card(it,o={}){
+ const inner=`${o.tag?`<span class="tag">${esc(o.tag)}</span>`:''}<h3>${esc(it.title)}</h3><p>${esc(it.story)}</p><span class="who">${it.name?esc(it.name):'Anónimo'}</span>${o.del?`<button class="ghost x" data-del="${esc(it.id)}">Quitar</button>`:''}`;
+ return o.btn?`<button class="card${o.sel?' sel':''}" data-k="${esc(it.id)}" ${o.dis?'disabled':''} aria-pressed="${!!o.sel}">${inner}</button>`:`<div class="card">${inner}</div>`;
+}
+
+function render(){
+ const ph=S.phase||'envio',idx=PH.findIndex(p=>p[0]===ph);
+ $('#steps').innerHTML=PH.map((p,i)=>`<div class="${i===idx?'on':i<idx?'done':''}"><b>${i+1}</b>${p[1]}</div>`).join('');
+ for(const [p] of PH)$('#s-'+p).hidden=!ready||p!==ph;
+ const isA=!!admin;
+ $('#admin').hidden=!isA;$('#org').hidden=isA;
+ const tally=(isA?admin.tally:S.tally)||{};
+ const items=(isA&&ph==='envio')?S.ideas:S.ideas; // participants only see own during envío
+ if(isA){
+  $('#pbtns').innerHTML=PH.map(([p,l])=>`<button class="pbtn ghost${p===ph?' on':''}" data-ph="${p}">${l}</button>`).join('');
+  $('#live').hidden=ph!=='votacion';$('#live').textContent=live?'Ocultar conteo':'Ver conteo en vivo';
+  $('#stats').innerHTML=`<div><b>${admin.people}</b>personas con anécdota</div><div><b>${S.total}</b>anécdotas</div><div><b>${S.voters}</b>personas que votaron</div>`;
+ }
+ $('#tot').textContent=S.total;
+ const mine=S.ideas.filter(i=>i.mine);
+ $('#mine').innerHTML=mine.length?mine.map(i=>`<div class="card"><h3>${esc(i.title)}</h3><p>${esc(i.story)}</p><div class="row"><button class="ghost x" data-ed="${esc(i.id)}">Editar</button><button class="ghost x" data-rm="${esc(i.id)}">Borrar</button></div></div>`).join(''):'<p class="hint">Aún no has enviado ninguna.</p>';
+ const full=mine.length>=MAXI&&!editing;
+ $('#f-b').disabled=full||busy;$('#f-b').textContent=editing?'Guardar cambios':full?'Ya enviaste 3':'Enviar anécdota';$('#f-x').hidden=!editing;
+ const order=[...items].sort((a,b)=>hash(secret+a.id)-hash(secret+b.id));
+ $('#all-p').innerHTML=order.length?order.map(i=>card(i,{del:isA})).join(''):'<p class="hint">No hay anécdotas todavía.</p>';
+ $('#all-v').innerHTML=order.length?order.map(i=>{const sel=myPicks.includes(i.id);return card(i,{btn:1,sel,dis:i.mine,tag:i.mine?'Tuya':(isA&&live?(tally[i.id]||0)+' votos':sel?'Elegida':'')})}).join(''):'<p class="hint">No hay anécdotas para votar.</p>';
+ const vb=ph==='votacion'&&ready;$('#votebar').hidden=!vb;
+ if(vb){const saved=JSON.stringify([...(S.my_picks||[])].sort())===JSON.stringify([...myPicks].sort());
+  $('#vb-n').textContent=`${myPicks.length} de ${MAXV}`;$('#vb-s').textContent=saved&&myPicks.length?'Votos guardados':myPicks.length?'Sin guardar':'Elige hasta 3';$('#vb-b').disabled=busy||saved}
+ if(ph==='resultados'){
+  const ranked=S.ideas.map(i=>({...i,v:tally[i.id]||0})).sort((a,b)=>b.v-a.v||a.title.localeCompare(b.title));
+  const cut=ranked[2]?.v??0,max=ranked[0]?.v||1,top=ranked.filter(r=>r.v>0&&r.v>=cut);
+  $('#podium').innerHTML=top.map(r=>`<div class="card"><span class="medal">#${ranked.findIndex(x=>x.v===r.v)+1}</span><h3>${esc(r.title)}</h3><p>${esc(r.story)}</p><span class="who">${r.name?esc(r.name):'Anónimo'} · ${r.v} ${r.v===1?'voto':'votos'}</span></div>`).join('')||'<p class="hint">Todavía no hay votos.</p>';
+  $('#rank').innerHTML=ranked.map((r,i)=>`<div class="rk${top.includes(r)?' top':''}"><div class="n">${i+1}</div><div class="bar"><i style="width:${Math.round(r.v/max*100)}%"></i><span>${esc(r.title)}</span></div><div class="v">${r.v}</div></div>`).join('');
+ }
+ tick();
+}
+function tick(){const c=$('#clock');if(!S.ends_at){c.textContent='';return}
+ const s=Math.max(0,Math.round((new Date(S.ends_at).getTime()-(Date.now()+skew))/1000));
+ c.textContent=s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'¡Tiempo!';c.classList.toggle('low',s<=30)}
+setInterval(tick,1000);
+
+async function act(fn){if(busy)return;busy=true;render();try{await fn();setMsg('')}catch(e){setMsg(e.message||'No se pudo guardar. Inténtalo de nuevo.',true)}finally{busy=false;await refresh()}}
+const adm=(a,arg=null)=>act(async()=>{admin=await rpc('anec_admin',{p_pin:pin,p_action:a,p_arg:arg})});
+
+$('#f-s').addEventListener('input',e=>$('#f-c').textContent=e.target.value.length+' / 600');
+$('#f').addEventListener('submit',e=>{e.preventDefault();const t=$('#f-t').value.trim(),s=$('#f-s').value.trim(),n=$('#f-n').value.trim();if(!t||!s)return;
+ act(async()=>{await rpc('anec_submit',{p_secret:secret,p_id:editing,p_title:t,p_story:s,p_name:n});editing=null;$('#f-t').value='';$('#f-s').value='';$('#f-c').textContent='0 / 600'})});
+$('#f-x').addEventListener('click',()=>{editing=null;$('#f-t').value='';$('#f-s').value='';render()});
+$('#mine').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]'),rm=e.target.closest('[data-rm]');
+ if(ed){const it=S.ideas.find(i=>i.id===ed.dataset.ed);if(it){editing=it.id;$('#f-t').value=it.title;$('#f-s').value=it.story;$('#f-n').value=it.name||'';$('#f-t').focus();render()}}
+ if(rm)act(()=>rpc('anec_delete',{p_secret:secret,p_id:rm.dataset.rm}))});
+$('#all-v').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;
+ if(myPicks.includes(k))myPicks=myPicks.filter(x=>x!==k);else if(myPicks.length<MAXV)myPicks=[...myPicks,k];else{setMsg('Ya elegiste 3. Quita una para cambiarla.');return}
+ dirty=true;setMsg('');render()});
+$('#vb-b').addEventListener('click',()=>act(async()=>{await rpc('anec_vote',{p_secret:secret,p_picks:myPicks});dirty=false}));
+$('#all-p').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d&&admin)adm('remove',d.dataset.del)});
+$('#pbtns').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){dirty=false;adm('phase',b.dataset.ph)}});
+$('#tstart').addEventListener('click',()=>adm('timer',String(Math.min(60,Math.max(1,+$('#mins').value||5)))));
+$('#tstop').addEventListener('click',()=>adm('timer',null));
+$('#live').addEventListener('click',()=>{live=!live;render()});
+$('#reset').addEventListener('click',()=>{
+ if(Date.now()-armed>4000){armed=Date.now();$('#reset').textContent='¿Borrar todo? Toca otra vez';setTimeout(()=>{$('#reset').textContent='Nueva ronda'},4000);return}
+ armed=0;$('#reset').textContent='Nueva ronda';myPicks=[];dirty=false;adm('reset')});
+$('#org').addEventListener('click',()=>{$('#pinbox').hidden=false;$('#pin').focus()});
+$('#pinbox').addEventListener('submit',async e=>{e.preventDefault();const p=$('#pin').value.trim().toUpperCase();if(!p)return;
+ try{admin=await rpc('anec_admin',{p_pin:p,p_action:'peek'});pin=p;store.set('anec_pin',p);$('#pinbox').hidden=true;$('#pin').value='';setMsg('');render()}catch(err){setMsg(err.message||'PIN incorrecto',true)}});
+
+const url=location.href.split('#')[0].split('?')[0];
+if(window.QRCode){$('#qrbox').hidden=false;new QRCode($('#qr'),{text:url,width:300,height:300,colorDark:'#0b1433',colorLight:'#ffffff'})}
+refresh();setInterval(refresh,POLL);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>
